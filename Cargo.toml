@@ -1,0 +1,14 @@
+[package]
+name = "sigmaos-dpkg-buildpackage"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "dpkg-buildpackage-compatible Debian package build orchestrator"
+
+[lib]
+name = "sigmaos_dpkg_buildpackage"
+path = "src/lib.rs"
+
+[[bin]]
+name = "dpkg-buildpackage"
+path = "src/main.rs"

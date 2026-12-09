@@ -1,0 +1,16 @@
+[component]
+name = "SigmaOS-dpkg-buildpackage"
+tier = 2
+stability = "beta"
+language = "rust"
+description = "dpkg-buildpackage-compatible Debian package build orchestrator"
+upstream = []
+
+[contract]
+provides = ["dpkg-buildpackage", "sigmaos-dpkg-buildpackage"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "cargo test"
+next_milestone = "cross-build, --lintian, .buildinfo generation, signing"
