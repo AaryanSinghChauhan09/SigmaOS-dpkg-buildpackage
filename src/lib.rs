@@ -88,6 +88,43 @@ pub struct BuildResult {
     pub steps_run: Vec<String>,
 }
 
+/// dpkg-genchanges/dpkg-genbuildinfo `--build` spelling for a BuildKind.
+fn build_type_arg(kind: BuildKind) -> &'static str {
+    match kind {
+        BuildKind::SourceOnly => "source",
+        BuildKind::BinaryOnly => "binary",
+        BuildKind::ArchAll => "all",
+        BuildKind::ArchAny => "any",
+        BuildKind::Full => "full",
+    }
+}
+
+/// Run `tool --build=<type> -u <out_dir>` with cwd=src so the tool's
+/// debian/control + debian/changelog defaults resolve. Missing tool →
+/// warning step; present-but-failing → hard error (faithful to
+/// dpkg-buildpackage, which requires .changes/.buildinfo).
+fn run_changes_tool(
+    name: &str,
+    kind: BuildKind,
+    out_dir: &Path,
+    src: &Path,
+    steps: &mut Vec<String>,
+) -> Result<(), BuildError> {
+    match resolve_tool(name) {
+        Ok(tool) => {
+            let bt = format!("--build={}", build_type_arg(kind));
+            // dpkg-gen* short opts take joined values: -u<dir>.
+            let udir = format!("-u{}", out_dir.to_string_lossy());
+            let args = [bt.as_str(), udir.as_str()];
+            run_step(&tool, &args, src, name, steps)
+        }
+        Err(_) => {
+            steps.push(format!("{} (skipped: not installed)", name));
+            Ok(())
+        }
+    }
+}
+
 /// Resolve a tool: prefer `name`, fall back to `sigmaos-name`.
 fn resolve_tool(name: &str) -> Result<String, BuildError> {
     for cand in [name.to_string(), format!("sigmaos-{}", name)] {
@@ -261,6 +298,7 @@ pub fn build(opts: &BuildOptions) -> Result<BuildResult, BuildError> {
             "dpkg-source -b",
             &mut steps,
         )?;
+        run_changes_tool("dpkg-genchanges", opts.kind, &out_dir, &src, &mut steps)?;
         return collect(&out_dir, before, steps);
     }
 
@@ -271,6 +309,18 @@ pub fn build(opts: &BuildOptions) -> Result<BuildResult, BuildError> {
         .current_dir(&src)
         .status();
     steps.push("dpkg-source --before-build .".into());
+
+    // Real dpkg-buildpackage builds the source package first when the
+    // build type includes source (BUILD_FULL/-S/-g/-G), before rules.
+    if opts.kind == BuildKind::Full {
+        let _ = run_step(
+            &dpkg_source,
+            &["-b", "-us", "-uc", "."],
+            &src,
+            "dpkg-source -b",
+            &mut steps,
+        );
+    }
 
     // rules targets
     let rules = src.join("debian/rules");
@@ -304,10 +354,14 @@ pub fn build(opts: &BuildOptions) -> Result<BuildResult, BuildError> {
         }
     }
 
-    // .buildinfo (real dpkg-buildpackage generates one for binary builds).
-    if opts.buildinfo {
-        steps.push("dpkg-genbuildinfo (skipped: not installed)".into());
+    // .buildinfo for binary builds (dpkg-buildpackage step; real
+    // dpkg-genbuildinfo, or sigmaos-dpkg-genbuildinfo when present).
+    if opts.buildinfo && opts.kind != BuildKind::SourceOnly {
+        run_changes_tool("dpkg-genbuildinfo", opts.kind, &out_dir, &src, &mut steps)?;
     }
+
+    // .changes covering the whole upload (source + binary per kind).
+    run_changes_tool("dpkg-genchanges", opts.kind, &out_dir, &src, &mut steps)?;
 
     // lintian
     if opts.lintian {
@@ -320,17 +374,6 @@ pub fn build(opts: &BuildOptions) -> Result<BuildResult, BuildError> {
             steps.push(format!("lintian {}", src.display()));
             let _ = status; // lintian findings don't fail the build
         }
-    }
-
-    // Full also rebuilds source package artifacts.
-    if opts.kind == BuildKind::Full {
-        let _ = run_step(
-            &dpkg_source,
-            &["-b", "-us", "-uc", "."],
-            &src,
-            "dpkg-source -b",
-            &mut steps,
-        );
     }
 
     collect(&out_dir, before, steps)
@@ -363,18 +406,24 @@ pub fn plan(opts: &BuildOptions) -> Vec<String> {
     let targets: Vec<&str> = match opts.kind {
         BuildKind::SourceOnly => {
             v.push("dpkg-source -b -us -uc .".into());
+            v.push("dpkg-genchanges --build=source -u ..".into());
             return v;
         }
         BuildKind::BinaryOnly | BuildKind::Full => vec!["build", "binary"],
         BuildKind::ArchAll => vec!["build", "binary-indep"],
         BuildKind::ArchAny => vec!["build-arch", "binary-arch"],
     };
-    for t in targets {
-        v.push(format!("make -f debian/rules {}", t));
-    }
+    // Real dpkg-buildpackage builds source artifacts first for full builds.
     if opts.kind == BuildKind::Full {
         v.push("dpkg-source -b -us -uc .".into());
     }
+    for t in targets {
+        v.push(format!("make -f debian/rules {}", t));
+    }
+    if opts.buildinfo {
+        v.push("dpkg-genbuildinfo --build=<type> -u ..".into());
+    }
+    v.push("dpkg-genchanges --build=<type> -u ..".into());
     v.push("collect ../*.deb ../*.dsc ../*.changes ../*.buildinfo".into());
     v
 }
@@ -407,8 +456,9 @@ mod tests {
             ..Default::default()
         };
         let p = plan(&opts);
-        assert_eq!(p.len(), 3); // cd + before-build + dpkg-source
+        assert_eq!(p.len(), 4); // cd + before-build + dpkg-source + genchanges
         assert!(p[2].contains("dpkg-source -b"));
+        assert!(p[3].contains("dpkg-genchanges --build=source"));
     }
 
     #[test]
