@@ -125,6 +125,82 @@ fn run_changes_tool(
     }
 }
 
+/// `(name, version)` from the first debian/changelog entry line
+/// `name (version) dist; ...` — used for the .changes filename.
+fn changelog_head(src: &Path) -> Option<(String, String)> {
+    let text = fs::read_to_string(src.join("debian/changelog")).ok()?;
+    for line in text.lines() {
+        let t = line.trim();
+        if t.is_empty() {
+            continue;
+        }
+        let (name, rest) = t.split_once(' ')?;
+        let ver = rest.strip_prefix('(')?.split(')').next()?;
+        if !name.is_empty() && !ver.is_empty() {
+            return Some((name.to_string(), ver.to_string()));
+        }
+        return None;
+    }
+    None
+}
+
+/// Arch component of the .changes filename: "source"/"all" for those
+/// kinds, else the arch parsed from the first `<n>_<v>_<arch>.deb`
+/// (Debian names contain no underscores in name/version).
+fn changes_arch(out_dir: &Path, kind: BuildKind) -> String {
+    match kind {
+        BuildKind::SourceOnly => return "source".into(),
+        BuildKind::ArchAll => return "all".into(),
+        _ => {}
+    }
+    if let Ok(rd) = fs::read_dir(out_dir) {
+        for e in rd.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if let Some(stem) = n.strip_suffix(".deb") {
+                if let Some((_, arch)) = stem.rsplit_once('_') {
+                    return arch.to_string();
+                }
+            }
+        }
+    }
+    "all".into()
+}
+
+/// Run dpkg-genchanges like real dpkg-buildpackage: `--build=<type>
+/// -u<dir> -O<out_dir>/<pkg>_<ver>_<arch>.changes` (the -O form is how
+/// the real orchestrator places the file in the parent dir).
+fn run_genchanges(
+    kind: BuildKind,
+    out_dir: &Path,
+    src: &Path,
+    steps: &mut Vec<String>,
+) -> Result<(), BuildError> {
+    match resolve_tool("dpkg-genchanges") {
+        Ok(tool) => {
+            let bt = format!("--build={}", build_type_arg(kind));
+            let udir = format!("-u{}", out_dir.to_string_lossy());
+            let fname = changelog_head(src)
+                .map(|(p, v)| {
+                    format!(
+                        "{}/{}_{}_{}.changes",
+                        out_dir.display(),
+                        p,
+                        v,
+                        changes_arch(out_dir, kind)
+                    )
+                })
+                .unwrap_or_else(|| format!("{}/upload.changes", out_dir.display()));
+            let out = format!("-O{}", fname);
+            let args = [bt.as_str(), udir.as_str(), out.as_str()];
+            run_step(&tool, &args, src, "dpkg-genchanges", steps)
+        }
+        Err(_) => {
+            steps.push("dpkg-genchanges (skipped: not installed)".into());
+            Ok(())
+        }
+    }
+}
+
 /// Resolve a tool: prefer `name`, fall back to `sigmaos-name`.
 fn resolve_tool(name: &str) -> Result<String, BuildError> {
     for cand in [name.to_string(), format!("sigmaos-{}", name)] {
@@ -298,7 +374,7 @@ pub fn build(opts: &BuildOptions) -> Result<BuildResult, BuildError> {
             "dpkg-source -b",
             &mut steps,
         )?;
-        run_changes_tool("dpkg-genchanges", opts.kind, &out_dir, &src, &mut steps)?;
+        run_genchanges(opts.kind, &out_dir, &src, &mut steps)?;
         return collect(&out_dir, before, steps);
     }
 
@@ -361,7 +437,7 @@ pub fn build(opts: &BuildOptions) -> Result<BuildResult, BuildError> {
     }
 
     // .changes covering the whole upload (source + binary per kind).
-    run_changes_tool("dpkg-genchanges", opts.kind, &out_dir, &src, &mut steps)?;
+    run_genchanges(opts.kind, &out_dir, &src, &mut steps)?;
 
     // lintian
     if opts.lintian {
@@ -406,7 +482,7 @@ pub fn plan(opts: &BuildOptions) -> Vec<String> {
     let targets: Vec<&str> = match opts.kind {
         BuildKind::SourceOnly => {
             v.push("dpkg-source -b -us -uc .".into());
-            v.push("dpkg-genchanges --build=source -u ..".into());
+            v.push("dpkg-genchanges --build=source -u .. -O../<pkg>_<ver>_source.changes".into());
             return v;
         }
         BuildKind::BinaryOnly | BuildKind::Full => vec!["build", "binary"],
@@ -423,7 +499,7 @@ pub fn plan(opts: &BuildOptions) -> Vec<String> {
     if opts.buildinfo {
         v.push("dpkg-genbuildinfo --build=<type> -u ..".into());
     }
-    v.push("dpkg-genchanges --build=<type> -u ..".into());
+    v.push("dpkg-genchanges --build=<type> -u .. -O../<pkg>_<ver>_<arch>.changes".into());
     v.push("collect ../*.deb ../*.dsc ../*.changes ../*.buildinfo".into());
     v
 }
