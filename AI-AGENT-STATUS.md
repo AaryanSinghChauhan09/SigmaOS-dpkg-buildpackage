@@ -10,9 +10,9 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Description:** dpkg-buildpackage-compatible Debian package build orchestrator
 - **Implementation:** Rust crate — 2 source file(s), ~618 LOC
 - **Language:** rust · **Maturity:** Implemented
-- **Tests:** `tests/` present · **CI workflows:** 0
-- **Last commit:** test: expand AAA integration test suite (10 tests total) (2026-12-10)
-- **Working tree:** 2 uncommitted change(s)
+- **Tests:** `tests/` present · **CI workflows:** 1
+- **Last commit:** chore: upgrade SigmaOS-dpkg-buildpackage to component standard (2026-12-14)
+- **Working tree:** clean
 
 ## Connection status
 
