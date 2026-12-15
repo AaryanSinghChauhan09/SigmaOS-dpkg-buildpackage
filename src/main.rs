@@ -5,11 +5,16 @@ use sigmaos_dpkg_buildpackage::{plan, BuildKind, BuildOptions};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+const USAGE: &str = "usage: dpkg-buildpackage [-b|-S|-A|-B] [-us|-uc] [--no-check-builddeps]";
+
 fn usage() -> ! {
-    eprintln!("usage: dpkg-buildpackage [-b|-S|-A|-B] [-us|-uc] [--no-check-builddeps]");
-    eprintln!("                     [--no-buildinfo] [--lintian] [-C dir] [-d dist]");
-    eprintln!("                     [--dry-run] [src-dir]");
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn main() -> ExitCode {
@@ -31,7 +36,7 @@ fn main() -> ExitCode {
             "-d" => {
                 let _ = args.next(); // distribution override: pass via env not impl
             }
-            "-h" | "--help" => usage(),
+            "-h" | "--help" => help(),
             s if s.starts_with('-') => usage(),
             s => opts.src_dir = PathBuf::from(s),
         }
