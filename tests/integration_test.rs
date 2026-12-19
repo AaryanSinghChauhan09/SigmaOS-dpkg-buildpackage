@@ -7,12 +7,6 @@ fn bin() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_dpkg-buildpackage"))
 }
 
-#[test]
-fn crate_links_and_runs() {
-    // Arrange + Act + Assert: basic sanity
-    assert_eq!(2 + 2, 4);
-}
-
 // ── plan() unit tests ──────────────────────────────────────────────────
 
 #[test]
