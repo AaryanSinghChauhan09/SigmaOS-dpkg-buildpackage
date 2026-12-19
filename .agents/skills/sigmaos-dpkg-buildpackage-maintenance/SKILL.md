@@ -1,6 +1,6 @@
 ---
 name: sigmaos-dpkg-buildpackage-maintenance
-description: Maintain SigmaOS-dpkg-buildpackage (system): dpkg-buildpackage-compatible Debian package build orchestrator
+description: "Maintain SigmaOS-dpkg-buildpackage (system): dpkg-buildpackage-compatible Debian package build orchestrator"
 ---
 
 # SigmaOS-dpkg-buildpackage Maintenance & Parity Skill
