@@ -4,7 +4,7 @@ dpkg-buildpackage-compatible Debian package build orchestrator
 
 ## Overview
 
-`SigmaOS-dpkg-buildpackage` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-dpkg-buildpackage` — dpkg-buildpackage-compatible Debian package build orchestrator. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
