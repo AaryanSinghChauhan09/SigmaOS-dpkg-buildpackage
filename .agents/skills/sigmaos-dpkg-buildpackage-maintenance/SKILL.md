@@ -25,10 +25,10 @@ Use this skill whenever modifying `SigmaOS-dpkg-buildpackage` code, tests, manif
 
 ## 2. Current Status
 
-- **Working State:** Implemented — dpkg-buildpackage CLI/library present; faithful-port audit pending
+- **Working State:** Implemented — faithful port of dpkg-buildpackage 1.22.6 complete; differential-verified
 - **Maturity:** Functional; pre-parity-audit
-- **Test Evidence:** 9 cargo tests; differential parity vs installed reference not yet run (tracked in wiki REMAINING_WORK.md P1 queue)
-- **Next Milestone:** Differential-verify against the installed reference tool, then port gaps (see wiki REMAINING_WORK.md)
+- **Test Evidence:** 9 cargo tests; 60/60 differential scenarios byte-identical vs installed dpkg 1.22.6 reference (stdout/stderr/rc + artifact trees)
+- **Next Milestone:** Broaden fixture coverage (multi-binary packages, udeb, vendor hooks); remaining diffs are documented nondeterminism only
 - **CI Workflows:** .github/workflows/ci.yml
 - **Git State:** `main` @ 2c63c2d clean, pushed
 

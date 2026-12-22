@@ -12,3 +12,15 @@ path = "src/lib.rs"
 [[bin]]
 name = "dpkg-buildpackage"
 path = "src/main.rs"
+
+[dependencies]
+sigmaos-dpkg-buildapi = { git = "https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-buildapi", rev = "4c60a17" }
+sigmaos-dpkg-genchanges = { git = "https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-genchanges", rev = "b92b4d0" }
+sigmaos-dpkg-shlibs = { git = "https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-shlibs", rev = "33cdf19" }
+sigmaos-dpkg-architecture = { git = "https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-architecture", rev = "3bea6b3" }
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs", "process"] }

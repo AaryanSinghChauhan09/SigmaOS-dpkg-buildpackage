@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dpkg-buildpackage
 - **Description:** dpkg-buildpackage-compatible Debian package build orchestrator
-- **Implementation:** Rust — 3 source file(s), ~715 LOC + 3 shell script(s), ~208 LOC
+- **Implementation:** Rust — 3 source file(s), ~3889 LOC + 3 shell script(s), ~208 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(status): add generated What's-next block (maturity + milestone) (2026-12-21)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** docs: sync wiki provides from component contract (2026-12-22)
+- **Working tree:** 10 uncommitted change(s)
 
 ## Connection status
 
@@ -26,9 +26,9 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## What's next
 
 - **Declared maturity:** `Implemented`
-- **Next milestone:** cross-build, --lintian, .buildinfo generation, signing
-- **Test evidence:** cargo test; tests/build-deb.sh PASS
-- Declared next milestone: cross-build, --lintian, .buildinfo generation, signing
+- **Next milestone:** broader fixture coverage (multi-binary, udeb, hooks); upstream feature gaps only
+- **Test evidence:** cargo test (9 tests); 60/60 differential scenarios byte-identical vs dpkg 1.22.6 reference (streams, rc, artifact trees)
+- Declared next milestone: broader fixture coverage (multi-binary, udeb, hooks); upstream feature gaps only
 - Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 

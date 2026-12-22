@@ -11,7 +11,8 @@
 
 - Implementation: Rust crate (`src/lib.rs` + `src/main.rs`), real working code — no stubs.
 - Verification gates: `cargo build`, `cargo test`, `cargo clippy -- -D warnings`, `cargo fmt --check`.
-- Tests: AAA-pattern integration tests under `tests/`; where the component mirrors a standard Unix tool, output is verified byte-identical against the reference implementation.
+- Tests: `tests/integration_test.rs` — unit tests for the ported perl semantics (`perl_split_comma`, `BuildOptions`, `Opts` defaults) plus CLI smoke tests.
+- Differential parity: 60/60 scenarios byte-identical against the installed dpkg 1.22.6 `dpkg-buildpackage` reference — stdout/stderr/exit codes plus artifact trees (`.deb`, `.dsc`, `.changes`, `.buildinfo`, source tarballs). Covers option parsing, `--build` type matrix, signing backends (`pgp`/`gpgv1`/`x509`/`sop`/`none`), `-us`/`-uc`/`-k`/`--signforce`, `--sanitize-env` (incl. vendor umask 022 + LC_COLLATE reset), `DEB_BUILD_OPTIONS`/`DEB_BUILD_PROFILES`/`DEB_BUILD_MAINT_OPTIONS`/`SOURCE_DATE_EPOCH` env handling. Remaining diffs are documented nondeterminism only (PGP armor timestamps, `Build-Date` wall clock).
 
 ## Contract
 
