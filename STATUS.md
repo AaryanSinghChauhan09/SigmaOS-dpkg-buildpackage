@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  dpkg-buildpackage  sigmaos-dpkg-buildpackage
+- Provides:  `dpkg-buildpackage`, `sigmaos-dpkg-buildpackage`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
