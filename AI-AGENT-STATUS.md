@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dpkg-buildpackage
 - **Description:** dpkg-buildpackage-compatible Debian package build orchestrator
-- **Implementation:** Rust — 3 source file(s), ~3889 LOC + 3 shell script(s), ~208 LOC
+- **Implementation:** Rust — 3 source file(s), ~3889 LOC + 3 shell script(s), ~209 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** feat: faithful port of dpkg-buildpackage 1.22.6 — 60/60 differential parity (2026-12-22)
+- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
