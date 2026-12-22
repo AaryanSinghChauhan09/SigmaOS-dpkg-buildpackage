@@ -6,7 +6,7 @@ dpkg-buildpackage-compatible Debian package build orchestrator
 
 SigmaOS-dpkg-buildpackage is a SigmaOS component. **Language:** rust · **Tier:** 2 · **Stability:** beta
 
-**Provides:** `dpkg-buildpackage` `sigmaos-dpkg-buildpackage`
+**Provides:** `dpkg-buildpackage`, `sigmaos-dpkg-buildpackage`
 
 **Depends on:** (none)
 
