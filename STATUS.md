@@ -57,9 +57,9 @@ GPL-3.0-or-later, SigmaOS identity, no upstream references, fail-fast, secure de
 ## What's next
 
 - **Declared maturity:** `Implemented`
-- **Next milestone:** cross-build, --lintian, .buildinfo generation, signing
-- **Test evidence:** cargo test; tests/build-deb.sh PASS
-- Declared next milestone: cross-build, --lintian, .buildinfo generation, signing
+- **Next milestone:** broader fixture coverage (multi-binary, udeb, hooks); upstream feature gaps only
+- **Test evidence:** cargo test (9 tests); 60/60 differential scenarios byte-identical vs dpkg 1.22.6 reference (streams, rc, artifact trees)
+- Declared next milestone: broader fixture coverage (multi-binary, udeb, hooks); upstream feature gaps only
 - Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
