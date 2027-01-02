@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 //! dpkg-buildpackage — faithful port of the reference CLI.
 //!
 //! The `while (@ARGV)` elsif chain mirrors the perl regex order
